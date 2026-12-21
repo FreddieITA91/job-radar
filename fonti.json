@@ -1,5 +1,5 @@
 {
- "_nota": "Ricerche e pagine carriere da interrogare. Nessun dato personale: le soglie personali stanno nel secret JR_CRITERI.",
+ "_nota": "Ricerche e pagine carriere da interrogare. Nessun dato personale: le soglie personali stanno nel secret JR_CRITERI. Aziende verificate con la scoperta del 21/12/2026: i grandi gruppi italiani (TIM, Open Fiber, Leonardo, Telespazio...) usano portali senza API pubblica e arrivano tramite Adzuna e Jooble.",
  "adzuna": [
   {
    "paese": "it",
@@ -200,5 +200,43 @@
   "pmo",
   "project controller"
  ],
- "aziende": []
+ "aziende": [
+  {
+   "nome": "Isar Aerospace",
+   "ats": "greenhouse",
+   "token": "isaraerospace"
+  },
+  {
+   "nome": "Helsing",
+   "ats": "greenhouse",
+   "token": "helsing"
+  },
+  {
+   "nome": "Planet",
+   "ats": "greenhouse",
+   "token": "planetlabs"
+  },
+  {
+   "nome": "Spire",
+   "ats": "greenhouse",
+   "token": "spire"
+  },
+  {
+   "nome": "SES",
+   "ats": "greenhouse",
+   "token": "ses"
+  },
+  {
+   "nome": "Loft Orbital",
+   "ats": "lever",
+   "token": "loftorbital"
+  },
+  {
+   "nome": "Equinix",
+   "ats": "workday",
+   "host": "equinix.wd1.myworkdayjobs.com",
+   "tenant": "equinix",
+   "sito": "External"
+  }
+ ]
 }
