@@ -1,0 +1,204 @@
+{
+ "_nota": "Ricerche e pagine carriere da interrogare. Nessun dato personale: le soglie personali stanno nel secret JR_CRITERI.",
+ "adzuna": [
+  {
+   "paese": "it",
+   "cosa": "pmo"
+  },
+  {
+   "paese": "it",
+   "cosa": "project manager telecomunicazioni"
+  },
+  {
+   "paese": "it",
+   "cosa": "project manager fibra ottica"
+  },
+  {
+   "paese": "it",
+   "cosa": "program manager"
+  },
+  {
+   "paese": "it",
+   "cosa": "project controller"
+  },
+  {
+   "paese": "it",
+   "cosa": "rollout manager"
+  },
+  {
+   "paese": "it",
+   "cosa": "project manager pnrr"
+  },
+  {
+   "paese": "it",
+   "cosa": "project manager infrastrutture"
+  },
+  {
+   "paese": "it",
+   "cosa": "project manager aerospazio"
+  },
+  {
+   "paese": "it",
+   "cosa": "project manager difesa"
+  },
+  {
+   "paese": "de",
+   "cosa": "telecom project manager"
+  },
+  {
+   "paese": "de",
+   "cosa": "pmo telecom"
+  },
+  {
+   "paese": "de",
+   "cosa": "fibre rollout manager"
+  },
+  {
+   "paese": "fr",
+   "cosa": "telecom project manager"
+  },
+  {
+   "paese": "fr",
+   "cosa": "pmo telecom"
+  },
+  {
+   "paese": "fr",
+   "cosa": "fibre rollout manager"
+  },
+  {
+   "paese": "nl",
+   "cosa": "telecom project manager"
+  },
+  {
+   "paese": "nl",
+   "cosa": "pmo telecom"
+  },
+  {
+   "paese": "nl",
+   "cosa": "fibre rollout manager"
+  },
+  {
+   "paese": "es",
+   "cosa": "telecom project manager"
+  },
+  {
+   "paese": "es",
+   "cosa": "pmo telecom"
+  },
+  {
+   "paese": "es",
+   "cosa": "fibre rollout manager"
+  },
+  {
+   "paese": "at",
+   "cosa": "telecom project manager"
+  },
+  {
+   "paese": "at",
+   "cosa": "pmo telecom"
+  },
+  {
+   "paese": "at",
+   "cosa": "fibre rollout manager"
+  },
+  {
+   "paese": "be",
+   "cosa": "telecom project manager"
+  },
+  {
+   "paese": "be",
+   "cosa": "pmo telecom"
+  },
+  {
+   "paese": "be",
+   "cosa": "fibre rollout manager"
+  },
+  {
+   "paese": "pl",
+   "cosa": "telecom project manager"
+  },
+  {
+   "paese": "pl",
+   "cosa": "pmo telecom"
+  },
+  {
+   "paese": "pl",
+   "cosa": "fibre rollout manager"
+  }
+ ],
+ "jooble": [
+  {
+   "cosa": "pmo",
+   "dove": "Roma",
+   "paese": "it"
+  },
+  {
+   "cosa": "project manager telecomunicazioni",
+   "dove": "Roma",
+   "paese": "it"
+  },
+  {
+   "cosa": "project controller",
+   "dove": "Roma",
+   "paese": "it"
+  },
+  {
+   "cosa": "program manager",
+   "dove": "Roma",
+   "paese": "it"
+  },
+  {
+   "cosa": "project manager remoto telecomunicazioni",
+   "dove": "Italia",
+   "paese": "it"
+  },
+  {
+   "cosa": "pmo remoto",
+   "dove": "Italia",
+   "paese": "it"
+  }
+ ],
+ "linkedin": [
+  {
+   "cosa": "PMO",
+   "dove": "Roma"
+  },
+  {
+   "cosa": "Project Manager telecomunicazioni",
+   "dove": "Roma"
+  },
+  {
+   "cosa": "Program Manager",
+   "dove": "Roma"
+  },
+  {
+   "cosa": "Project Controller",
+   "dove": "Roma"
+  },
+  {
+   "cosa": "PMO",
+   "dove": "Italia",
+   "remoto": true
+  },
+  {
+   "cosa": "Project Manager fibra",
+   "dove": "Italia",
+   "remoto": true
+  },
+  {
+   "cosa": "Telecom Project Manager",
+   "dove": "European Union"
+  },
+  {
+   "cosa": "Space Programme Manager",
+   "dove": "European Union"
+  }
+ ],
+ "ricerche_workday": [
+  "project manager",
+  "program manager",
+  "pmo",
+  "project controller"
+ ],
+ "aziende": []
+}

@@ -1,0 +1,95 @@
+name: job-radar
+
+on:
+  schedule:
+    - cron: "41 5 * * *"   # ogni giorno alle 6:41 (ora di Roma d'inverno)
+  workflow_dispatch:
+    inputs:
+      scopri:
+        description: "Solo scoperta delle pagine carriere (nessuna pubblicazione)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: job-radar
+  cancel-in-progress: false
+
+jobs:
+  scopri:
+    if: github.event_name == 'workflow_dispatch' && inputs.scopri
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Discover career pages
+        env:
+          JR_CRITERI: ${{ secrets.JR_CRITERI }}
+        run: python3 jr_scopri.py > scoperta.json && tail -c 4000 scoperta.json
+
+  raccolta:
+    if: github.event_name == 'schedule' || !inputs.scopri
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Install dependencies
+        run: python3 -m pip install --quiet "cryptography>=42"
+
+      - name: Tests
+        run: python3 -m unittest discover -s tests -q
+
+      - name: Load previous state
+        run: |
+          if git fetch --quiet --depth 1 origin stato 2>/dev/null; then git show FETCH_HEAD:stato.enc > stato.enc; echo "stato caricato"; else echo "primo ciclo: nessuno stato"; fi
+
+      - name: Collect, filter, encrypt
+        env:
+          JR_PAGE_KEY: ${{ secrets.JR_PAGE_KEY }}
+          JR_CRITERI: ${{ secrets.JR_CRITERI }}
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          JOOBLE_KEY: ${{ secrets.JOOBLE_KEY }}
+        run: python3 jr_run.py --stato stato.enc --site site_out
+
+      - name: Save state (encrypted, single commit on branch stato)
+        run: |
+          tmp=$(mktemp -d)
+          cp stato.enc "$tmp/"
+          cd "$tmp"
+          git init --quiet -b stato
+          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" add stato.enc
+          git -c user.name="github-actions[bot]" -c user.email="41898283+github-actions[bot]@users.noreply.github.com" commit --quiet -m "stato $(date -u +%F)"
+          auth=$(git -C "$GITHUB_WORKSPACE" config --get http.https://github.com/.extraheader)
+          git -c http.https://github.com/.extraheader="$auth" push --quiet --force "https://github.com/${GITHUB_REPOSITORY}.git" stato
+
+      - name: Upload page
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: site_out
+
+  deploy:
+    needs: raccolta
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.retry.outputs.page_url }}
+    steps:
+      - id: deployment
+        continue-on-error: true  # GitHub Pages a volte risponde «try again later»
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      - name: Wait before retrying
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

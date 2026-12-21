@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+stato.enc
+site_out/
+scoperta.json

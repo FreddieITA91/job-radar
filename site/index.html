@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Job radar</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1c2128;--mut:#59636e;--bd:#d8dee4;--acc:#0969da;--ok:#1a7f37;--warn:#9a6700;--ko:#cf222e;--chip:#eef1f4}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--fg:#e6edf3;--mut:#9198a1;--bd:#30363d;--acc:#4493f8;--ok:#3fb950;--warn:#d29922;--ko:#f85149;--chip:#21262d}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--bd);padding:10px 14px}
+h1{font-size:17px;margin:0 8px 0 0;display:inline}#upd{color:var(--mut);font-size:13px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+nav button,.chip{border:1px solid var(--bd);background:var(--chip);color:var(--fg);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
+nav button.on,.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 14px 0}
+main{max-width:900px;margin:0 auto;padding:4px 0 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;margin:10px 14px;padding:11px 13px}
+.card.gest{opacity:.62}
+.t{font-weight:600;font-size:15.5px;color:var(--acc);text-decoration:none}.t:hover{text-decoration:underline}
+.m{color:var(--mut);font-size:13.5px;margin-top:2px}
+.b{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-right:4px;background:var(--chip);border:1px solid var(--bd)}
+.b.new{background:var(--ok);color:#fff;border-color:var(--ok)}.b.roma{border-color:var(--acc);color:var(--acc)}
+ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}li.w{color:var(--warn)}li.k{color:var(--ko)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--mut)}
+select,input[type=text]{font:inherit;font-size:13px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:3px 6px}
+input.nota{flex:1;min-width:160px}
+a{color:var(--acc)}.empty{color:var(--mut);text-align:center;padding:30px}
+table{border-collapse:collapse;margin:10px 14px;font-size:13.5px}td,th{border-bottom:1px solid var(--bd);padding:4px 10px 4px 0;text-align:left}
+#lock{max-width:360px;margin:16vh auto;padding:20px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+#lock input[type=password]{width:100%;font:inherit;padding:8px;margin:10px 0;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg)}
+#lock button{font:inherit;padding:7px 14px;border-radius:8px;border:0;background:var(--acc);color:#fff;cursor:pointer}
+#lockmsg{color:var(--ko);font-size:13px;min-height:18px}
+</style>
+</head>
+<body>
+<div id="lock" hidden>
+  <b>Job radar</b>
+  <p class="m">I dati sono cifrati. Inserisci la frase segreta: la pagina li decifra in questo browser.</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Frase segreta">
+  <label class="m"><input id="remember" type="checkbox" checked> Ricorda su questo dispositivo</label><br><br>
+  <button id="unlock">Apri</button> <span id="lockmsg"></span>
+</div>
+<div id="app" hidden>
+<header>
+  <h1>Job radar</h1><span id="upd"></span>
+  <nav id="nav">
+    <button data-s="idonea" class="on">Idonee</button>
+    <button data-s="da_verificare">Da verificare</button>
+    <button data-s="scartata">Scartate</button>
+    <button data-s="linkedin">LinkedIn</button>
+    <button data-s="fonti">Fonti</button>
+  </nav>
+</header>
+<div class="bar" id="filtri">
+  <button class="chip on" data-a="">Tutte</button><button class="chip" data-a="Roma">Roma</button>
+  <button class="chip" data-a="Italia">Italia</button><button class="chip" data-a="UE">UE</button>
+  <button class="chip" id="solonuove">Solo nuove</button><button class="chip on" id="nascondi">Nascondi gestite</button>
+</div>
+<main id="out"></main>
+<div class="bar" style="margin-bottom:30px">
+  <span class="m">I tuoi stati e le note restano solo in questo browser.</span>
+  <button class="chip" id="esporta">Esporta stati</button>
+  <label class="chip">Importa<input id="importa" type="file" accept="application/json" hidden></label>
+</div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const okUrl = u => /^https:\/\//i.test(u || "") ? u : "#";
+const dd = s => s ? new Date(s + "T12:00:00").toLocaleDateString("it-IT", {day:"2-digit", month:"short"}) : "";
+const STATI = {"":"Da valutare", interessa:"Mi interessa", candidato:"Candidatura inviata", no:"Non mi interessa"};
+let D, sez = "idonea", areaF = "", soloNuove = false, nascondi = true;
+let S = JSON.parse(localStorage.getItem("jr-stati") || "{}");
+const salva = () => localStorage.setItem("jr-stati", JSON.stringify(S));
+
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(blob, pass){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64(blob.salt), iterations:blob.iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(blob.iv)}, key, b64(blob.ct));
+  const stream = new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+async function boot(){
+  const r = await fetch("data.enc?t=" + Date.now()).catch(() => null);
+  if (!r || !r.ok) { document.body.innerHTML = '<p class="empty">Dati non ancora disponibili.</p>'; return; }
+  const blob = await r.json();
+  const saved = localStorage.getItem("jr-pass");
+  if (saved) { try { return start(await decrypt(blob, saved)); } catch(e) { localStorage.removeItem("jr-pass"); } }
+  $("#lock").hidden = false; $("#pw").focus();
+  const go = async () => {
+    $("#lockmsg").textContent = "Decifratura…";
+    try {
+      const data = await decrypt(blob, $("#pw").value);
+      if ($("#remember").checked) localStorage.setItem("jr-pass", $("#pw").value);
+      $("#lock").hidden = true; start(data);
+    } catch(e) { $("#lockmsg").textContent = "Frase segreta errata."; }
+  };
+  $("#unlock").onclick = go; $("#pw").onkeydown = e => { if (e.key === "Enter") go(); };
+}
+function start(data){
+  D = data; $("#app").hidden = false;
+  const c = D.conta;
+  $("#upd").textContent = `aggiornato ${new Date(D.generato).toLocaleString("it-IT",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})} · ${D.nuove} nuove`;
+  const lab = {idonea:`Idonee (${c.idonea})`, da_verificare:`Da verificare (${c.da_verificare})`, scartata:`Scartate (${c.scartata})`};
+  document.querySelectorAll("#nav button").forEach(b => { if (lab[b.dataset.s]) b.textContent = lab[b.dataset.s];
+    b.onclick = () => { sez = b.dataset.s; document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b)); draw(); }; });
+  document.querySelectorAll("#filtri [data-a]").forEach(b => b.onclick = () => { areaF = b.dataset.a;
+    document.querySelectorAll("#filtri [data-a]").forEach(x => x.classList.toggle("on", x === b)); draw(); });
+  $("#solonuove").onclick = e => { soloNuove = !soloNuove; e.target.classList.toggle("on", soloNuove); draw(); };
+  $("#nascondi").onclick = e => { nascondi = !nascondi; e.target.classList.toggle("on", nascondi); draw(); };
+  $("#esporta").onclick = () => { const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], {type:"application/json"})); a.download = "job-radar-stati.json"; a.click(); };
+  $("#importa").onchange = async e => { const f = e.target.files[0]; if (!f) return;
+    try { Object.assign(S, JSON.parse(await f.text())); salva(); draw(); } catch(x) { alert("File non valido"); } };
+  draw();
+}
+function card(r){
+  const st = S[r.k] || {};
+  const gest = st.stato === "candidato" || st.stato === "no";
+  const fonti = Object.entries(r.fonti || {}).map(([f, u]) => `<a href="${esc(okUrl(u))}" target="_blank" rel="noopener noreferrer">${esc(f)}</a>`).join(" · ");
+  const ral = r.ral ? `RAL ~${Math.round(r.ral/1000)}k` : "";
+  return `<div class="card${gest ? " gest" : ""}" data-k="${esc(r.k)}">
+    <a class="t" href="${esc(okUrl(r.link))}" target="_blank" rel="noopener noreferrer">${esc(r.titolo)}</a>
+    <div class="m">${esc(r.azienda)}${r.sede ? " · " + esc(r.sede) : ""}</div>
+    <div style="margin-top:5px">${r.nuova ? '<span class="b new">nuova</span>' : ""}${r.area ? `<span class="b${r.area === "Roma" ? " roma" : ""}">${esc(r.area)}</span>` : ""}${r.remoto ? '<span class="b">remoto/ibrido</span>' : ""}${ral ? `<span class="b">${ral}</span>` : ""}${r.attiva ? "" : '<span class="b">non più visto</span>'}</div>
+    ${(r.motivi || []).length || (r.avvisi || []).length ? `<ul>${(r.motivi || []).map(x => `<li class="k">${esc(x)}</li>`).join("")}${(r.avvisi || []).map(x => `<li class="w">${esc(x)}</li>`).join("")}</ul>` : ""}
+    <div class="row">visto ${dd(r.primo_visto)} · ${fonti}</div>
+    <div class="row"><select class="st">${Object.entries(STATI).map(([v, l]) => `<option value="${v}"${(st.stato || "") === v ? " selected" : ""}>${l}</option>`).join("")}</select>
+      <input class="nota" type="text" placeholder="Nota" value="${esc(st.nota || "")}"></div>
+  </div>`;
+}
+function draw(){
+  const out = $("#out");
+  if (sez === "linkedin") {
+    out.innerHTML = `<p class="m" style="margin:12px 14px">Ricerche già pronte (ultimi 7 giorni): si aprono su LinkedIn, dove sei già collegato. Il motore non legge LinkedIn.</p>` +
+      D.linkedin.map(l => `<div class="card"><a class="t" href="${esc(okUrl(l.url))}" target="_blank" rel="noopener noreferrer">${esc(l.nome)}</a></div>`).join("");
+    return;
+  }
+  if (sez === "fonti") {
+    out.innerHTML = `<table><tr><th>Fonte</th><th>Annunci</th><th>Esito</th></tr>${D.fonti.map(f => `<tr><td>${esc(f.fonte)}</td><td>${f.annunci}</td><td>${f.errore ? esc(f.errore) : "ok"}</td></tr>`).join("")}</table>`;
+    return;
+  }
+  const righe = D.annunci.filter(r => r.esito === sez && (!areaF || r.area === areaF) && (!soloNuove || r.nuova) &&
+    (!nascondi || !["candidato", "no"].includes((S[r.k] || {}).stato)));
+  out.innerHTML = righe.length ? righe.map(card).join("") : '<p class="empty">Nessun annuncio con questi filtri.</p>';
+  out.querySelectorAll(".card[data-k]").forEach(el => {
+    const k = el.dataset.k, put = (f, v) => { S[k] = Object.assign(S[k] || {}, {[f]: v, agg: new Date().toISOString().slice(0, 10)}); salva(); };
+    el.querySelector(".st").onchange = e => { put("stato", e.target.value); draw(); };
+    el.querySelector(".nota").onchange = e => put("nota", e.target.value);
+  });
+}
+boot();
+</script>
+</body>
+</html>
