@@ -40,6 +40,10 @@ def raccogli(fonti: dict, log: list) -> list[dict]:
         lavori.append((f"Adzuna {q.get('paese', 'it')} «{q['cosa']}»", jr_fonti.adzuna, q))
     for q in fonti.get("jooble", []):
         lavori.append((f"Jooble «{q['cosa']}» {q.get('dove', '')}".strip(), jr_fonti.jooble, q))
+    for nome, f in jr_fonti.LIBERE.items():
+        for q in fonti.get(nome, []):
+            etichetta = q.get("cosa") or q.get("tag") or q.get("geo") or q.get("categoria") or ""
+            lavori.append((f"{nome} «{etichetta}»" if etichetta else nome, f, q))
     for az in fonti.get("aziende", []):
         if az.get("ats") == "workday":
             lavori.append((f"{az['nome']} (Workday)", lambda x: jr_fonti.workday(x, fonti.get("ricerche_workday", ["project manager"])), az))

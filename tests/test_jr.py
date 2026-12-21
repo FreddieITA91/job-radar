@@ -140,3 +140,39 @@ class Fonti(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FontiLibere(unittest.TestCase):
+    def finta(self, risposta, f, q):
+        orig = jr_fonti.http
+        jr_fonti.http = lambda url, *a, **k: risposta
+        try:
+            return f(q)
+        finally:
+            jr_fonti.http = orig
+
+    def test_inpa_solo_aperti_e_roma(self):
+        r = {"content": [
+            {"id": "abc", "codice": "D1", "calculatedStatus": "OPEN", "sedi": ["Lazio", "Roma"], "figuraRicercata": "Project Manager",
+             "titolo": "Avviso per 1 Project Manager PNRR", "descrizione": "<p>Laurea triennale</p>",
+             "dataPubblicazione": "2026-12-14T11:00:00Z", "dataScadenza": "2026-12-29T22:59:00Z"},
+            {"id": "old", "codice": "D0", "calculatedStatus": "CLOSED", "titolo": "Chiuso"}]}
+        out = self.finta(r, jr_fonti.inpa, {"cosa": "project manager"})
+        self.assertEqual(len(out), 1)
+        a = out[0]
+        self.assertEqual((a["azienda"], a["sede"], a["data"]), ("PA (D1)", "Roma, Lazio", "2026-12-14"))
+        self.assertIn("Scadenza: 2026-12-29", a["testo"])
+        v = jr_filtro.valuta(a, jr_filtro.carica_criteri())
+        self.assertEqual((v["esito"], v["area"]), ("idonea", "Roma"))
+
+    def test_himalayas_remoto_italia(self):
+        r = {"jobs": [{"title": "Project Manager Fiber Rollout", "companyName": "X", "locationRestrictions": ["Italy"],
+                       "description": "<p>FTTH network</p>", "minSalary": 50000, "maxSalary": 60000, "salaryPeriod": "annual",
+                       "currency": "EUR", "pubDate": 1795107161, "guid": "https://himalayas.app/j/1", "applicationLink": "https://himalayas.app/j/1"}]}
+        a = self.finta(r, jr_fonti.himalayas, {"cosa": "project manager", "paese": "Italy"})[0]
+        v = jr_filtro.valuta(a, jr_filtro.carica_criteri({"ral_min": 44000}))
+        self.assertEqual((v["esito"], v["area"], v["remoto"], v["ral"]), ("idonea", "Italia", True, 60000))
+
+    def test_remoteok_salta_avviso_legale(self):
+        r = [{"legal": "..."}, {"id": 1, "position": "Program Manager", "company": "Y", "location": "Europe", "url": "https://remoteok.com/1"}]
+        self.assertEqual(len(self.finta(r, jr_fonti.remoteok, {})), 1)

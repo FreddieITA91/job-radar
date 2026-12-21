@@ -5,8 +5,10 @@ Gira su GitHub Actions e pubblica una pagina su GitHub Pages con i dati **cifrat
 
 ## Come funziona
 
-1. **Raccolta** (`jr_fonti.py`): API ufficiali di aggregatori (Adzuna, Jooble) e pagine carriere pubbliche delle aziende
-   (Greenhouse, Lever, SmartRecruiters, Recruitee, Workday). Nessun login, nessuno scraping di LinkedIn.
+1. **Raccolta** (`jr_fonti.py`), tutta gratuita e senza chiavi: portale inPA della Pubblica Amministrazione (bandi aperti),
+   Himalayas (lavori da remoto aperti a chi vive in Italia), Jobicy, Remotive, Remote OK, Arbeitnow, Working Nomads e le pagine carriere
+   pubbliche delle aziende (Greenhouse, Lever, SmartRecruiters, Recruitee, Workday). Nessun login, nessuno scraping di LinkedIn.
+   Adzuna e Jooble sono supportati ma opzionali: chiedono chiavi a pagamento e senza secret vengono saltati.
 2. **Filtro a regole** (`jr_filtro.py`, criteri in `criteri.esempio.json`): ruolo, esclusioni nel titolo, settore, sede
    (Roma; resto d'Italia solo remoto/ibrido; UE), RAL minima, titolo di studio richiesto, certificazioni richieste,
    livello d'inglese, lingue locali, anni di esperienza. Ogni annuncio esce come *idoneo*, *da verificare* o *scartato*, sempre con i motivi.
@@ -26,8 +28,7 @@ Settings → Secrets and variables → Actions → *New repository secret*:
 |---|---|---|
 | `JR_PAGE_KEY` | sì | frase segreta della pagina, almeno 12 caratteri |
 | `JR_CRITERI` | no | JSON con le soglie personali |
-| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | no | chiavi gratuite da developer.adzuna.com |
-| `JOOBLE_KEY` | no | chiave gratuita da jooble.org/api/about |
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `JOOBLE_KEY` | no | solo se un giorno si vogliono gli aggregatori a pagamento |
 
 Settings → Pages → *Build and deployment* → Source: **GitHub Actions**.
 

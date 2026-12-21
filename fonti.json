@@ -1,5 +1,5 @@
 {
- "_nota": "Ricerche e pagine carriere da interrogare. Nessun dato personale: le soglie personali stanno nel secret JR_CRITERI. Aziende verificate con la scoperta del 21/12/2026: i grandi gruppi italiani (TIM, Open Fiber, Leonardo, Telespazio...) usano portali senza API pubblica e arrivano tramite Adzuna e Jooble.",
+ "_nota": "Ricerche e pagine carriere da interrogare, tutte gratuite e senza chiave. Adzuna e Jooble restano opzionali (servono chiavi, ora a pagamento) e vengono saltate senza secret. Nessun dato personale: le soglie personali stanno nel secret JR_CRITERI. Pagine carriere verificate con la scoperta del 21/12/2026: i grandi gruppi italiani (TIM, Open Fiber, Leonardo, Telespazio...) usano portali senza API pubblica.",
  "adzuna": [
   {
    "paese": "it",
@@ -238,5 +238,90 @@
    "tenant": "equinix",
    "sito": "External"
   }
+ ],
+ "inpa": [
+  {
+   "cosa": "project manager"
+  },
+  {
+   "cosa": "PMO"
+  },
+  {
+   "cosa": "project management"
+  },
+  {
+   "cosa": "program manager"
+  },
+  {
+   "cosa": "controllo di gestione progetti"
+  },
+  {
+   "cosa": "PNRR"
+  },
+  {
+   "cosa": "telecomunicazioni"
+  },
+  {
+   "cosa": "banda ultralarga"
+  },
+  {
+   "cosa": "transizione digitale"
+  }
+ ],
+ "himalayas": [
+  {
+   "cosa": "project manager",
+   "paese": "Italy"
+  },
+  {
+   "cosa": "program manager",
+   "paese": "Italy"
+  },
+  {
+   "cosa": "PMO",
+   "paese": "Italy"
+  },
+  {
+   "cosa": "project controller",
+   "paese": "Italy"
+  },
+  {
+   "cosa": "telecom",
+   "paese": "Italy"
+  },
+  {
+   "cosa": "telecom project manager",
+   "paese": "",
+   "pagine": 1
+  }
+ ],
+ "jobicy": [
+  {
+   "geo": "italy"
+  },
+  {
+   "geo": "europe",
+   "tag": "project manager"
+  },
+  {
+   "geo": "emea",
+   "tag": "project manager"
+  }
+ ],
+ "remotive": [
+  {
+   "categoria": "project-management"
+  }
+ ],
+ "remoteok": [
+  {
+   "tag": "project-manager"
+  }
+ ],
+ "arbeitnow": [
+  {}
+ ],
+ "workingnomads": [
+  {}
  ]
 }

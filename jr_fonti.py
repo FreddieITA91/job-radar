@@ -206,6 +206,107 @@ def workday_dettaglio(a: dict) -> None:
     a["link"] = d.get("externalUrl") or a["link"]
 
 
+# ------------------------------------------------------------------ fonti gratuite senza chiave
+
+def _ente(j: dict) -> str:
+    for k in ("ente", "enteNome", "nomeEnte", "denominazioneEnte", "enteRiferimento", "amministrazione", "entiRiferimento"):
+        v = j.get(k)
+        if isinstance(v, list) and v:
+            v = v[0]
+        if isinstance(v, dict):
+            v = v.get("denominazione") or v.get("nome") or v.get("descrizione")
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return f"PA ({j.get('codice') or str(j.get('id', ''))[:8]})"
+
+
+def inpa(q: dict) -> list[dict]:
+    """Portale del reclutamento della Pubblica Amministrazione (inPA): bandi e avvisi aperti, i più recenti per primi."""
+    r = http("https://portale.inpa.gov.it/concorsi-smart/api/concorso-public-area/search-better?page=0&size=50", {"text": q["cosa"]})
+    out = []
+    for j in r.get("content", []):
+        if j.get("calculatedStatus") != "OPEN":
+            continue
+        titolo = j.get("figuraRicercata") or j.get("titolo") or ""
+        scad = iso(j.get("dataScadenza"))
+        out.append(annuncio(id=f"inpa:{j.get('id')}", fonte="inPA", titolo=titolo[:200], azienda=_ente(j),
+                            sede=", ".join(reversed(j.get("sedi") or [])), paese="it", remoto=None,
+                            testo=(j.get("titolo") or "") + "\n" + pulisci(j.get("descrizione")) + (f"\nScadenza: {scad}" if scad else ""),
+                            completo=True, settore_noto=True, data=iso(j.get("dataPubblicazione")),
+                            link=f"https://www.inpa.gov.it/bandi-e-avvisi/dettaglio-bando-avviso/?concorso_id={j.get('id')}"))
+    return out
+
+
+def himalayas(q: dict) -> list[dict]:
+    """Himalayas: lavori da remoto; con "paese" restano solo quelli aperti a chi vive in quel paese."""
+    par = {"q": q["cosa"]}
+    if q.get("paese"):
+        par["country"] = q["paese"]
+    out = []
+    for pagina in range(1, q.get("pagine", 2) + 1):
+        par["page"] = pagina
+        r = http("https://himalayas.app/jobs/api/search?" + urllib.parse.urlencode(par))
+        for j in r.get("jobs", []):
+            annua = (j.get("salaryPeriod") or "annual") == "annual"
+            out.append(annuncio(id=f"himalayas:{j.get('guid')}", fonte="Himalayas", titolo=j.get("title"), azienda=j.get("companyName"),
+                                sede=", ".join(j.get("locationRestrictions") or []) or "Remote", remoto=True,
+                                testo=pulisci(j.get("description")), completo=True,
+                                ral_min=j.get("minSalary") if annua and (j.get("currency") in (None, "EUR")) else None,
+                                ral_max=j.get("maxSalary") if annua and (j.get("currency") in (None, "EUR")) else None,
+                                link=j.get("applicationLink") or j.get("guid"), data=iso(j.get("pubDate"))))
+        if len(r.get("jobs", [])) < 20:
+            break
+    return out
+
+
+def jobicy(q: dict) -> list[dict]:
+    par = {"count": 50, "geo": q.get("geo", "europe")}
+    if q.get("tag"):
+        par["tag"] = q["tag"]
+    r = http("https://jobicy.com/api/v2/remote-jobs?" + urllib.parse.urlencode(par))
+    return [annuncio(id=f"jobicy:{j.get('id')}", fonte="Jobicy", titolo=j.get("jobTitle"), azienda=j.get("companyName"),
+                     sede=j.get("jobGeo") or "Remote", remoto=True, testo=pulisci(j.get("jobDescription")), completo=True,
+                     ral_min=j.get("annualSalaryMin") if j.get("salaryCurrency") == "EUR" else None,
+                     ral_max=j.get("annualSalaryMax") if j.get("salaryCurrency") == "EUR" else None,
+                     link=j.get("url"), data=iso(j.get("pubDate")))
+            for j in r.get("jobs", [])]
+
+
+def remotive(q: dict) -> list[dict]:
+    r = http("https://remotive.com/api/remote-jobs?" + urllib.parse.urlencode({"category": q.get("categoria", "project-management")}))
+    return [annuncio(id=f"remotive:{j.get('id')}", fonte="Remotive", titolo=j.get("title"), azienda=j.get("company_name"),
+                     sede=j.get("candidate_required_location") or "Remote", remoto=True, testo=pulisci(j.get("description")),
+                     completo=True, ral_testo=j.get("salary") or "", link=j.get("url"), data=iso(j.get("publication_date")))
+            for j in r.get("jobs", [])]
+
+
+def remoteok(q: dict) -> list[dict]:
+    r = http("https://remoteok.com/api?" + urllib.parse.urlencode({"tag": q.get("tag", "project-manager")}))
+    return [annuncio(id=f"remoteok:{j.get('id')}", fonte="Remote OK", titolo=j.get("position"), azienda=j.get("company"),
+                     sede=j.get("location") or "Remote", remoto=True, testo=pulisci(j.get("description")), completo=True,
+                     link=j.get("url"), data=iso(j.get("date")))
+            for j in r if isinstance(j, dict) and j.get("position")]
+
+
+def arbeitnow(q: dict) -> list[dict]:
+    r = http("https://www.arbeitnow.com/api/job-board-api")
+    return [annuncio(id=f"arbeitnow:{j.get('slug')}", fonte="Arbeitnow", titolo=j.get("title"), azienda=j.get("company_name"),
+                     sede=j.get("location") or "", remoto=True if j.get("remote") else None, testo=pulisci(j.get("description")),
+                     completo=True, link=j.get("url"), data=iso(j.get("created_at")))
+            for j in r.get("data", [])]
+
+
+def workingnomads(q: dict) -> list[dict]:
+    return [annuncio(id=f"wn:{j.get('url')}", fonte="Working Nomads", titolo=j.get("title"), azienda=j.get("company_name"),
+                     sede=j.get("location") or "Remote", remoto=True, testo=pulisci(j.get("description")), completo=True,
+                     link=j.get("url"), data=iso(j.get("pub_date")))
+            for j in http("https://www.workingnomads.com/api/exposed_jobs/")]
+
+
+LIBERE = {"inpa": inpa, "himalayas": himalayas, "jobicy": jobicy, "remotive": remotive, "remoteok": remoteok,
+          "arbeitnow": arbeitnow, "workingnomads": workingnomads}
+
+
 ATS = {"greenhouse": greenhouse, "lever": lever, "smartrecruiters": smartrecruiters, "recruitee": recruitee}
 DETTAGLIO = {"SmartRecruiters": smartrecruiters_dettaglio, "Workday": workday_dettaglio}
 
