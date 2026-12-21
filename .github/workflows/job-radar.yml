@@ -29,6 +29,8 @@ jobs:
         env:
           JR_CRITERI: ${{ secrets.JR_CRITERI }}
         run: python3 jr_scopri.py > scoperta.json && tail -c 4000 scoperta.json
+      - name: Probe free sources
+        run: python3 jr_sonda.py
 
   raccolta:
     if: github.event_name == 'schedule' || !inputs.scopri
