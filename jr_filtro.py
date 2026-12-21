@@ -33,6 +33,9 @@ UE = {
     "se": ["sweden", "svezia", "sverige", "stockholm", "stoccolma", "gothenburg", "kiruna"],
 }
 EUROPA_REMOTO = ["europe", "europa", "emea", "eu", "european union", "unione europea"]
+FULL_REMOTO = re.compile(r"full(y|-)?\s*remote|100\s*%\s*remote|remote[- ]first|work from anywhere|lavoro (completamente|interamente) da remoto|"
+                         r"totalmente da remoto|100\s*%\s*(da )?remoto|remote\s*\((europe|emea|eu)\)", re.I)
+APERTO_OVUNQUE = ["worldwide", "anywhere", "global", "ovunque"]
 FUORI_UE = ["united kingdom", "uk", "england", "london", "londra", "scotland", "switzerland", "svizzera", "schweiz", "suisse",
             "zurich", "zürich", "geneva", "ginevra", "lausanne", "norway", "norvegia", "oslo", "usa", "united states", "canada",
             "india", "singapore", "australia", "dubai", "uae", "israel", "turkey", "serbia", "ukraine", "brazil", "mexico",
@@ -171,7 +174,19 @@ def valuta(a: dict, c: dict) -> dict:
         avvisi.append("Settore da verificare")
 
     zona, remoto = area(a, c)
-    if zona == "fuori UE":
+    if zona in ("UE", "fuori UE", ""):
+        # all'estero conta solo il lavoro interamente da remoto dall'Italia, non il trasferimento
+        sede = a.get("sede") or ""
+        full = a.get("solo_remoto") or trova(sede, ["remote", "remoto"]) or FULL_REMOTO.search(testo)
+        europa = trova(sede, EUROPA_REMOTO + ["italy", "italia"]) or any(trova(sede, v) for v in UE.values() if v)
+        ovunque = trova(sede, APERTO_OVUNQUE) and not trova(sede, FUORI_UE)
+        if full and (zona != "fuori UE" or europa or ovunque):
+            if not (europa or ovunque or zona == "UE"):
+                avvisi.append("Remoto: verificare che sia aperto a chi vive in Italia")
+            zona, remoto = "Remoto", True
+    if zona == "UE":
+        motivi.append("Estero in presenza o ibrido: valgono solo i ruoli interamente da remoto")
+    elif zona == "fuori UE":
         motivi.append("Sede fuori dall'Unione Europea")
     elif zona == "Italia" and not remoto:
         if a.get("completo") or remoto is False:
@@ -180,7 +195,7 @@ def valuta(a: dict, c: dict) -> dict:
             avvisi.append("Fuori Roma: verificare remoto o ibrido")
     elif zona == "":
         avvisi.append("Sede da verificare")
-    punti += {"Roma": 2, "Italia": 1, "UE": 0}.get(zona, 0) + (1 if remoto else 0)
+    punti += {"Roma": 2, "Italia": 1, "Remoto": 1}.get(zona, 0) + (1 if remoto else 0)
 
     cifre = [v for v in (a.get("ral_min"), a.get("ral_max")) if v] or importi(testo) or importi(a.get("ral_testo") or "")
     ral = max(cifre) if cifre else None
@@ -221,7 +236,7 @@ def valuta(a: dict, c: dict) -> dict:
     motivi, avvisi = list(dict.fromkeys(motivi)), list(dict.fromkeys(avvisi))
     if motivi:
         esito = "scartata"
-    elif any(x.startswith(("Settore", "Fuori Roma", "Sede")) for x in avvisi):
+    elif any(x.startswith(("Settore", "Fuori Roma", "Sede", "Remoto:")) for x in avvisi):
         esito = "da_verificare"
     else:
         esito = "idonea"

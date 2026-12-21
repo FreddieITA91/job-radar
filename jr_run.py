@@ -115,8 +115,9 @@ def link_linkedin(fonti: dict) -> list[dict]:
     for r in fonti.get("linkedin", []):
         par = {"keywords": r["cosa"], "location": r.get("dove", "Italia"), "f_TPR": "r604800", "sortBy": "DD"}
         if r.get("remoto"):
-            par["f_WT"] = "2,3"
-        out.append(dict(nome=r["cosa"] + " · " + r.get("dove", "Italia") + (" · remoto/ibrido" if r.get("remoto") else ""),
+            par["f_WT"] = "2" if r["remoto"] == "solo" else "2,3"
+        etichetta = {"solo": " · solo remoto", True: " · remoto/ibrido"}.get(r.get("remoto"), "")
+        out.append(dict(nome=r["cosa"] + " · " + r.get("dove", "Italia") + etichetta,
                         url="https://www.linkedin.com/jobs/search/?" + urllib.parse.urlencode(par)))
     return out
 

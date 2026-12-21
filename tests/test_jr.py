@@ -176,3 +176,36 @@ class FontiLibere(unittest.TestCase):
     def test_remoteok_salta_avviso_legale(self):
         r = [{"legal": "..."}, {"id": 1, "position": "Program Manager", "company": "Y", "location": "Europe", "url": "https://remoteok.com/1"}]
         self.assertEqual(len(self.finta(r, jr_fonti.remoteok, {})), 1)
+
+
+class EsteroSoloRemoto(unittest.TestCase):
+    def v(self, **k):
+        a = dict(titolo="Program Manager Telecom", azienda="X", testo="Telecom network programme.", completo=True, paese="", remoto=None, sede="")
+        a.update(k)
+        return jr_filtro.valuta(a, jr_filtro.carica_criteri())
+
+    def test_estero_in_presenza_scartato(self):
+        r = self.v(sede="Amsterdam, Netherlands", paese="nl")
+        self.assertIn("Estero in presenza o ibrido: valgono solo i ruoli interamente da remoto", r["motivi"])
+
+    def test_estero_ibrido_scartato(self):
+        r = self.v(sede="Munich, Germany", remoto=True, testo="Telecom programme, hybrid 3 days in office.")
+        self.assertEqual(r["esito"], "scartata")
+
+    def test_remoto_europa_idoneo(self):
+        r = self.v(sede="Europe", solo_remoto=True)
+        self.assertEqual((r["esito"], r["area"]), ("idonea", "Remoto"))
+
+    def test_remoto_paese_ue_idoneo(self):
+        r = self.v(sede="Berlin, Germany", paese="de", testo="Telecom programme. This is a fully remote role.")
+        self.assertEqual(r["area"], "Remoto")
+
+    def test_remoto_solo_usa_scartato(self):
+        r = self.v(sede="Anywhere in the United States", solo_remoto=True)
+        self.assertEqual(r["area"], "fuori UE")
+        self.assertEqual(r["esito"], "scartata")
+
+    def test_remoto_senza_regione_avvisa(self):
+        r = self.v(sede="Remote", solo_remoto=True)
+        self.assertEqual(r["area"], "Remoto")
+        self.assertIn("Remoto: verificare che sia aperto a chi vive in Italia", r["avvisi"])

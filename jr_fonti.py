@@ -51,7 +51,7 @@ def iso(x) -> str:
 
 def annuncio(**k) -> dict:
     base = dict(id="", fonte="", titolo="", azienda="", sede="", paese="", remoto=None, testo="", completo=False,
-                ral_min=None, ral_max=None, ral_testo="", link="", data="", settore_noto=False)
+                ral_min=None, ral_max=None, ral_testo="", link="", data="", settore_noto=False, solo_remoto=False)
     base.update({a: b for a, b in k.items() if b is not None})
     base["titolo"] = re.sub(r"\s+", " ", pulisci(base["titolo"]))
     return base
@@ -127,7 +127,7 @@ def lever(az: dict) -> list[dict]:
         wt = (j.get("workplaceType") or "").lower()
         out.append(annuncio(id=f"lever:{az['token']}:{j['id']}", fonte="Lever", titolo=j.get("text"), azienda=az["nome"],
                             sede=" / ".join(filter(None, [cat.get("location")] + (cat.get("allLocations") or []))),
-                            remoto=True if wt in ("remote", "hybrid") else (False if wt == "onsite" else None),
+                            remoto=True if wt in ("remote", "hybrid") else (False if wt == "onsite" else None), solo_remoto=wt == "remote",
                             paese=(j.get("country") or "").lower(), testo="\n".join(parti), completo=True,
                             link=j.get("hostedUrl"), data=iso(j.get("createdAt")), settore_noto=az.get("settore", True)))
     return out
@@ -140,7 +140,7 @@ def smartrecruiters(az: dict, dettagli: bool = True) -> list[dict]:
         loc = j.get("location") or {}
         a = annuncio(id=f"sr:{az['token']}:{j['id']}", fonte="SmartRecruiters", titolo=j.get("name"), azienda=az["nome"],
                      sede=", ".join(filter(None, [loc.get("city"), loc.get("region"), loc.get("country")])),
-                     paese=(loc.get("country") or "").lower(), remoto=True if loc.get("remote") or loc.get("hybrid") else None,
+                     paese=(loc.get("country") or "").lower(), remoto=True if loc.get("remote") or loc.get("hybrid") else None, solo_remoto=bool(loc.get("remote")),
                      link=f"https://jobs.smartrecruiters.com/{az['token']}/{j['id']}", data=iso(j.get("releasedDate")),
                      settore_noto=az.get("settore", True))
         out.append(a)
@@ -165,7 +165,7 @@ def recruitee(az: dict) -> list[dict]:
         out.append(annuncio(id=f"rec:{az['token']}:{j['id']}", fonte="Recruitee", titolo=j.get("title"), azienda=az["nome"],
                             sede=", ".join(filter(None, [j.get("city"), j.get("country")])),
                             paese=(j.get("country_code") or "").lower(),
-                            remoto=True if j.get("remote") or j.get("hybrid") else None,
+                            remoto=True if j.get("remote") or j.get("hybrid") else None, solo_remoto=bool(j.get("remote")),
                             testo=pulisci((j.get("description") or "") + "\n" + (j.get("requirements") or "")), completo=True,
                             link=j.get("careers_url"), data=iso(j.get("published_at") or j.get("created_at")),
                             settore_noto=az.get("settore", True)))
@@ -248,7 +248,7 @@ def himalayas(q: dict) -> list[dict]:
         r = http("https://himalayas.app/jobs/api/search?" + urllib.parse.urlencode(par))
         for j in r.get("jobs", []):
             annua = (j.get("salaryPeriod") or "annual") == "annual"
-            out.append(annuncio(id=f"himalayas:{j.get('guid')}", fonte="Himalayas", titolo=j.get("title"), azienda=j.get("companyName"),
+            out.append(annuncio(id=f"himalayas:{j.get('guid')}", fonte="Himalayas", solo_remoto=True, titolo=j.get("title"), azienda=j.get("companyName"),
                                 sede=", ".join(j.get("locationRestrictions") or []) or "Remote", remoto=True,
                                 testo=pulisci(j.get("description")), completo=True,
                                 ral_min=j.get("minSalary") if annua and (j.get("currency") in (None, "EUR")) else None,
@@ -264,7 +264,7 @@ def jobicy(q: dict) -> list[dict]:
     if q.get("tag"):
         par["tag"] = q["tag"]
     r = http("https://jobicy.com/api/v2/remote-jobs?" + urllib.parse.urlencode(par))
-    return [annuncio(id=f"jobicy:{j.get('id')}", fonte="Jobicy", titolo=j.get("jobTitle"), azienda=j.get("companyName"),
+    return [annuncio(id=f"jobicy:{j.get('id')}", fonte="Jobicy", solo_remoto=True, titolo=j.get("jobTitle"), azienda=j.get("companyName"),
                      sede=j.get("jobGeo") or "Remote", remoto=True, testo=pulisci(j.get("jobDescription")), completo=True,
                      ral_min=j.get("annualSalaryMin") if j.get("salaryCurrency") == "EUR" else None,
                      ral_max=j.get("annualSalaryMax") if j.get("salaryCurrency") == "EUR" else None,
@@ -274,7 +274,7 @@ def jobicy(q: dict) -> list[dict]:
 
 def remotive(q: dict) -> list[dict]:
     r = http("https://remotive.com/api/remote-jobs?" + urllib.parse.urlencode({"category": q.get("categoria", "project-management")}))
-    return [annuncio(id=f"remotive:{j.get('id')}", fonte="Remotive", titolo=j.get("title"), azienda=j.get("company_name"),
+    return [annuncio(id=f"remotive:{j.get('id')}", fonte="Remotive", solo_remoto=True, titolo=j.get("title"), azienda=j.get("company_name"),
                      sede=j.get("candidate_required_location") or "Remote", remoto=True, testo=pulisci(j.get("description")),
                      completo=True, ral_testo=j.get("salary") or "", link=j.get("url"), data=iso(j.get("publication_date")))
             for j in r.get("jobs", [])]
@@ -282,7 +282,7 @@ def remotive(q: dict) -> list[dict]:
 
 def remoteok(q: dict) -> list[dict]:
     r = http("https://remoteok.com/api?" + urllib.parse.urlencode({"tag": q.get("tag", "project-manager")}))
-    return [annuncio(id=f"remoteok:{j.get('id')}", fonte="Remote OK", titolo=j.get("position"), azienda=j.get("company"),
+    return [annuncio(id=f"remoteok:{j.get('id')}", fonte="Remote OK", solo_remoto=True, titolo=j.get("position"), azienda=j.get("company"),
                      sede=j.get("location") or "Remote", remoto=True, testo=pulisci(j.get("description")), completo=True,
                      link=j.get("url"), data=iso(j.get("date")))
             for j in r if isinstance(j, dict) and j.get("position")]
@@ -292,12 +292,12 @@ def arbeitnow(q: dict) -> list[dict]:
     r = http("https://www.arbeitnow.com/api/job-board-api")
     return [annuncio(id=f"arbeitnow:{j.get('slug')}", fonte="Arbeitnow", titolo=j.get("title"), azienda=j.get("company_name"),
                      sede=j.get("location") or "", remoto=True if j.get("remote") else None, testo=pulisci(j.get("description")),
-                     completo=True, link=j.get("url"), data=iso(j.get("created_at")))
+                     completo=True, link=j.get("url"), data=iso(j.get("created_at")), solo_remoto=bool(j.get("remote")))
             for j in r.get("data", [])]
 
 
 def workingnomads(q: dict) -> list[dict]:
-    return [annuncio(id=f"wn:{j.get('url')}", fonte="Working Nomads", titolo=j.get("title"), azienda=j.get("company_name"),
+    return [annuncio(id=f"wn:{j.get('url')}", fonte="Working Nomads", solo_remoto=True, titolo=j.get("title"), azienda=j.get("company_name"),
                      sede=j.get("location") or "Remote", remoto=True, testo=pulisci(j.get("description")), completo=True,
                      link=j.get("url"), data=iso(j.get("pub_date")))
             for j in http("https://www.workingnomads.com/api/exposed_jobs/")]

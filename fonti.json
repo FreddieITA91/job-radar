@@ -187,11 +187,13 @@
   },
   {
    "cosa": "Telecom Project Manager",
-   "dove": "European Union"
+   "dove": "European Union",
+   "remoto": "solo"
   },
   {
-   "cosa": "Space Programme Manager",
-   "dove": "European Union"
+   "cosa": "Program Manager satellite",
+   "dove": "European Union",
+   "remoto": "solo"
   }
  ],
  "ricerche_workday": [

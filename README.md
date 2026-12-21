@@ -10,7 +10,7 @@ Gira su GitHub Actions e pubblica una pagina su GitHub Pages con i dati **cifrat
    pubbliche delle aziende (Greenhouse, Lever, SmartRecruiters, Recruitee, Workday). Nessun login, nessuno scraping di LinkedIn.
    Adzuna e Jooble sono supportati ma opzionali: chiedono chiavi a pagamento e senza secret vengono saltati.
 2. **Filtro a regole** (`jr_filtro.py`, criteri in `criteri.esempio.json`): ruolo, esclusioni nel titolo, settore, sede
-   (Roma; resto d'Italia solo remoto/ibrido; UE), RAL minima, titolo di studio richiesto, certificazioni richieste,
+   (Roma; resto d'Italia solo remoto o ibrido; estero solo interamente da remoto), RAL minima, titolo di studio richiesto, certificazioni richieste,
    livello d'inglese, lingue locali, anni di esperienza. Ogni annuncio esce come *idoneo*, *da verificare* o *scartato*, sempre con i motivi.
 3. **Deduplica e storico** (`jr_run.py`): lo stesso annuncio visto da più fonti diventa una riga sola; lo storico degli annunci già visti
    resta cifrato nel ramo `stato` (un solo commit, riscritto a ogni ciclo).
